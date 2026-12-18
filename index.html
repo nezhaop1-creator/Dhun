@@ -6,79 +6,188 @@
 <title>Dhun AI</title>
 <style>
 body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  background: #101020;
+  background: #101326;
   color: white;
+  font-family: Arial, sans-serif;
   text-align: center;
   padding: 25px;
 }
-.container {
-  max-width: 450px;
-  margin: 60px auto;
-  padding: 25px;
-  background: #202039;
+h1 { color: #8d9cff; font-size: 38px; }
+.box {
+  background: #202541;
+  padding: 22px;
   border-radius: 20px;
+  margin-top: 25px;
 }
-h1 { color: #9d8cff; }
-button {
-  padding: 14px 22px;
+button, select {
+  padding: 14px;
   margin: 8px;
   border: none;
   border-radius: 12px;
-  background: #8065ff;
-  color: white;
   font-size: 16px;
 }
-#output {
+button {
+  background: #788cff;
+  color: white;
+}
+#answer {
   margin-top: 25px;
+  line-height: 1.6;
   min-height: 50px;
-  line-height: 1.5;
 }
 </style>
 </head>
 <body>
-<div class="container">
-<h1>🎵 Dhun </h1>
-<p>Your voice assistant</p>
-<button onclick="listen()">🎤 Speak</button>
-<button onclick="speak()">🔊 Speak Output</button>
-<div id="output">Hello! Ranjit kaise ho.</div>
+
+<h1>✨ DHUN AI ✨</h1>
+<p>Your Voice Assistant</p>
+
+<div class="box">
+  <p>Select Language</p>
+  <select id="language">
+    <option value="hi-IN">Hindi</option>
+    <option value="as-IN">Assamese</option>
+    <option value="en-IN">English</option>
+  </select>
+
+  <br>
+  <button onclick="startListening()">🎤 Speak</button>
+  <button onclick="stopListening()">⏹ Stop</button>
+
+  <p id="status">Dhun is ready!</p>
+  <p id="heard"></p>
+  <h3 id="answer">Hello! Ranjit kaise ho .</h3>
 </div>
 
 <script>
-const output = document.getElementById("output");
+const SpeechRecognition =
+  window.SpeechRecognition ||
+  window.webkitSpeechRecognition;
 
-function listen() {
-  const SpeechRecognition =
-    window.SpeechRecognition || window.webkitSpeechRecognition;
+let recognition;
+let listening = false;
 
+function speak(text) {
+  speechSynthesis.cancel();
+
+  const msg = new SpeechSynthesisUtterance(text);
+  msg.lang = document.getElementById("language").value;
+  msg.rate = 0.95;
+  msg.pitch = 1.15;
+
+  const voices = speechSynthesis.getVoices();
+  const lang = msg.lang.split("-")[0];
+
+  const femaleVoice = voices.find(v =>
+    v.lang.toLowerCase().startsWith(lang) &&
+    /female|woman|zira|samantha/i.test(v.name)
+  );
+
+  if (femaleVoice) msg.voice = femaleVoice;
+
+  speechSynthesis.speak(msg);
+}
+
+function reply(text) {
+  const lang = document.getElementById("language").value;
+  const t = text.toLowerCase();
+  let answer;
+
+  if (lang === "hi-IN") {
+    if (/hello|hi|namaste|नमस्ते/.test(t))
+      answer = "नमस्ते! रंजित कैसे हो। आप कैसे हैं?";
+    else if (/kaise ho|कैसे हो|हाल/.test(t))
+      answer = "मैं अच्छी हूं! आप बताइए, आज क्या चल रहा है?";
+    else if (/naam|नाम/.test(t))
+      answer = "मेरा नाम धुन है। मैं आपकी वॉइस असिस्टेंट हूं।";
+    else if (/thank|धन्यवाद|शुक्रिया/.test(t))
+      answer = "आपका स्वागत है!";
+    else if (/bye|बाय|अलविदा/.test(t))
+      answer = "अच्छा, फिर मिलेंगे!";
+    else
+      answer = "मैंने आपकी बात सुनी। थोड़ा और बताइए, मैं समझने की कोशिश करूंगी।";
+  }
+
+  else if (lang === "as-IN") {
+    if (/hello|hi|নমস্কাৰ/.test(t))
+      answer = "নমস্কাৰ! ৰঞ্জিত। আপুনি কেনে আছে?";
+    else if (/কেনে আছা|ভালে আছেন/.test(t))
+      answer = "মই ভালে আছোঁ। আপুনি কওক!";
+    else if (/নাম/.test(t))
+      answer = "মোৰ নাম ধুন।";
+    else if (/ধন্যবাদ/.test(t))
+      answer ="ধন্যবাদ কেলে মই সুন আপোনাৰ নিজৰ!";
+    else
+      answer = "মই আপোনাৰ কথা শুনিছোঁ। অলপ বেছিকৈ কওকচোন।";
+  }
+
+  else {
+    if (/hello|hi|hey/.test(t))
+      answer = "Hello! Ranjit . How are you?";
+    else if (/how are you/.test(t))
+      answer = "I am doing well! What would you like to talk about?";
+    else if (/your name/.test(t))
+      answer = "My name is Dhun. I am your voice assistant.";
+    else if (/thank/.test(t))
+      answer = "You are welcome!";
+    else if (/bye|goodbye/.test(t))
+      answer = "Goodbye! Have a lovely day!";
+    else
+      answer = "I heard you. Could you tell me a little more?";
+  }
+
+  document.getElementById("answer").innerText = answer;
+  speak(answer);
+}
+
+function startListening() {
   if (!SpeechRecognition) {
-    output.innerText = "Voice recognition is not supported in this browser.";
+    document.getElementById("status").innerText =
+      "Please use Google Chrome.";
     return;
   }
 
-  const recognition = new SpeechRecognition();
-  recognition.lang = "en-IN";
-  recognition.onresult = function(event) {
-    output.innerText = "You said: " +
-      event.results[0][0].transcript;
+  if (listening) return;
+
+  recognition = new SpeechRecognition();
+  recognition.lang = document.getElementById("language").value;
+  recognition.continuous = false;
+  recognition.interimResults = false;
+
+  recognition.onstart = () => {
+    listening = true;
+    document.getElementById("status").innerText = "Listening...";
   };
-  recognition.onerror = function() {
-    output.innerText = "Please try speaking again.";
+
+  recognition.onresult = (event) => {
+    const text = event.results[0][0].transcript;
+    document.getElementById("heard").innerText =
+      "You said: " + text;
+    reply(text);
   };
+
+  recognition.onerror = (event) => {
+    document.getElementById("status").innerText =
+      "Voice error: " + event.error;
+  };
+
+  recognition.onend = () => {
+    listening = false;
+    document.getElementById("status").innerText = "Dhun is ready!";
+  };
+
   recognition.start();
 }
 
-function speak() {
-  if (!("speechSynthesis" in window)) {
-    output.innerText = "Voice output is not supported.";
-    return;
-  }
-  const speech = new SpeechSynthesisUtterance(output.innerText);
-  speech.lang = "en-IN";
-  window.speechSynthesis.speak(speech);
+function stopListening() {
+  if (recognition && listening) recognition.stop();
+  speechSynthesis.cancel();
+  listening = false;
+  document.getElementById("status").innerText = "Stopped";
 }
+
+speechSynthesis.onvoiceschanged = () => {};
 </script>
+
 </body>
 </html>
