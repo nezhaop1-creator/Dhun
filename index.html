@@ -79,6 +79,8 @@ function speak(text) {
   const lang = msg.lang.split("-")[0];
 
   const femaleVoice = voices.find(v =>
+  /female|woman|zira|samantha|google.*female/i.test(v.name)
+);
     v.lang.toLowerCase().startsWith(lang) &&
     /female|woman|zira|samantha/i.test(v.name)
   );
