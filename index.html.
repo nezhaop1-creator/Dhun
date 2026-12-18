@@ -1,0 +1,85 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dhun AI</title>
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #101020;
+  color: white;
+  text-align: center;
+  padding: 25px;
+}
+.container {
+  max-width: 450px;
+  margin: 60px auto;
+  padding: 25px;
+  background: #202039;
+  border-radius: 20px;
+}
+h1 { color: #9d8cff; }
+button {
+  padding: 14px 22px;
+  margin: 8px;
+  border: none;
+  border-radius: 12px;
+  background: #8065ff;
+  color: white;
+  font-size: 16px;
+}
+#output {
+  margin-top: 25px;
+  min-height: 50px;
+  line-height: 1.5;
+}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>🎵 Dhun AI</h1>
+<p>Your voice assistant</p>
+<button onclick="listen()">🎤 Speak</button>
+<button onclick="speak()">🔊 Speak Output</button>
+<div id="output">Hello! I am Dhun AI.</div>
+</div>
+
+<script>
+const output = document.getElementById("output");
+
+function listen() {
+  const SpeechRecognition =
+    window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
+    output.innerText = "Voice recognition is not supported in this browser.";
+    return;
+  }
+
+  const recognition = new SpeechRecognition();
+  recognition.lang = "en-IN";
+  recognition.onresult = function(event) {
+    output.innerText = "You said: " +
+      event.results[0][0].transcript;
+  };
+  recognition.onerror = function() {
+    output.innerText = "Please try speaking again.";
+  };
+  recognition.start();
+}
+
+function speak() {
+  if (!("speechSynthesis" in window)) {
+    output.innerText = "Voice output is not supported.";
+    return;
+  }
+  const speech = new SpeechSynthesisUtterance(output.innerText);
+  speech.lang = "en-IN";
+  window.speechSynthesis.speak(speech);
+}
+</script>
+</body>
+</html>
