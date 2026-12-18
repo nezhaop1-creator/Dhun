@@ -143,6 +143,7 @@ function reply(text) {
 }
 
 function startListening() {
+document.getElementById("status").innerText = "Button clicked!";
   if (!SpeechRecognition) {
     document.getElementById("status").innerText =
       "Please use Google Chrome.";
