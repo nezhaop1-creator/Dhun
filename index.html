@@ -89,9 +89,10 @@ async function speak(text) {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        action: "tts",
-        text: text
-      })
+  action: "tts",
+  text: text,
+  language: document.getElementById("language").value
+})
     });
 
     if (!response.ok) {
