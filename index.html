@@ -80,23 +80,39 @@ function addMessage(who, text, type) {
   chat.scrollTop = chat.scrollHeight;
 }
 
-function speak(text) {
-  if (!("speechSynthesis" in window)) return;
 
-  speechSynthesis.cancel();
+async function speak(text) {
+  try {
+    speechSynthesis.cancel();
 
-  const utterance = new SpeechSynthesisUtterance(text);
-  const lang = document.getElementById("language").value;
-  utterance.lang = lang;
+    const response = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        action: "tts",
+        text: text
+      })
+    });
 
-  const voices = speechSynthesis.getVoices();
-  const matching = voices.filter(v => v.lang.toLowerCase().startsWith(lang.slice(0,2).toLowerCase()));
-  const female = matching.find(v => /female|woman|zira|samantha|google.*female/i.test(v.name));
+    if (!response.ok) {
+      throw new Error("Voice service error");
+    }
 
-  if (female) utterance.voice = female;
+    const audioBlob = await response.blob();
+    const audioUrl = URL.createObjectURL(audioBlob);
+    const audio = new Audio(audioUrl);
 
-  speechSynthesis.speak(utterance);
+    audio.onended = () => URL.revokeObjectURL(audioUrl);
+    audio.onerror = () => URL.revokeObjectURL(audioUrl);
+
+    await audio.play();
+
+  } catch (error) {
+    document.getElementById("status").textContent =
+      "Voice error: " + error.message;
+  }
 }
+  
 
 async function sendMessage() {
   const input = document.getElementById("message");
